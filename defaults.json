@@ -1,0 +1,48 @@
+{
+    "update_interval": 5,
+
+    "temperature_limits": {
+        "CPU":  [65, 80, 90],
+        "ACPI": [70, 80, 90],
+        "PCH":  [65, 80, 95],
+        "NVMe": [55, 70, 80],
+        "WiFi": [55, 70, 80]
+    },
+
+    "state_colors": {
+        "normal":      "#77cc88",
+        "warning":     "#dfc65b",
+        "high":        "#ef963e",
+        "critical":    "#ef5350",
+        "unavailable": "#888888"
+    },
+
+    "appearance": {
+        "standalone": {
+            "sensor_name_font_size": 12,
+            "sensor_name_color": "#cccccc",
+            "sensor_value_font_size": 16,
+            "sensor_value_font_weight": 700,
+            "title_font_size": 14,
+            "title_font_weight": 600,
+            "title_color": "#b3b3b3",
+            "background_color": "#191919",
+            "border_radius": 12,
+            "padding_vertical": 12,
+            "padding_horizontal": 12,
+            "row_spacing": 8,
+            "column_spacing": 24
+        },
+        "panel": {
+            "right_column_expansion_percent": 25,
+            "sensor_name_font_size": 11,
+            "sensor_name_color": "#cccccc",
+            "sensor_value_font_size": 14,
+            "sensor_value_font_weight": 700,
+            "padding_vertical": 10,
+            "padding_horizontal": 6,
+            "row_spacing": 6,
+            "column_spacing": 20
+        }
+    }
+}

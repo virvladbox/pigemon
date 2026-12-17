@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=PigeMon
+Comment=Lightweight system temperature monitor
+Exec=env GTK_MODULES=gail:atk-bridge /usr/bin/python3 "@APP_DIR@/gui.py"
+Icon=org.pigemon.monitor
+Terminal=false
+Categories=System;Monitor;
+StartupNotify=false

@@ -1,0 +1,7 @@
+{
+    "uuid": "pigemon@local",
+    "name": "PigeMon",
+    "description": "Lightweight system temperature monitor for Dash to Panel",
+    "shell-version": ["42"],
+    "version": 1
+}
