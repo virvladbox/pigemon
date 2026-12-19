@@ -2,7 +2,7 @@
 
 <img src="assets/logo.png" alt="PigeMon" width="128">
 
-PigeMon is a lightweight temperature monitor for Linux. Use it as a standalone GTK application, a GNOME Shell extension for Dash to Panel, or both.
+PigeMon is a lightweight temperature monitor for Linux. You can use it as a standalone GTK application, a GNOME Shell extension for Dash to Panel, or both.
 
 **The panel extension is designed for vertical Dash to Panel layouts (left or right).** Horizontal panels are not supported in the current release.
 
@@ -38,12 +38,13 @@ PigeMon is a lightweight temperature monitor for Linux. Use it as a standalone G
 
 ## Features
 
-- Reads temperatures directly from Linux sysfs without external monitoring tools.
-- Periodically checks for newly available sensors.
-- Supports configurable update intervals, temperature thresholds and indicator colors.
-- Lets you adjust fonts and spacing separately for each interface.
-- Restores the widget after Dash to Panel restarts.
-- Installs without root privileges and preserves your settings during updates.
+- Reads temperatures directly from Linux sysfs without external monitoring tools
+- Displays temperatures in degrees Celsius (°C)
+- Periodically checks for newly available sensors
+- Supports configurable update intervals, temperature thresholds and indicator colors
+- Lets you adjust fonts and spacing separately for each interface
+- Restores the widget after Dash to Panel restarts
+- Installs without root privileges and preserves your settings during updates
 
 ## Architecture
 
@@ -88,8 +89,8 @@ AMD CPU support is implemented but has not yet been tested on physical AMD hardw
 
 ### Common
 
-- Linux with hardware temperature sensors exposed through `/sys/class/hwmon`.
-- Bash and standard system utilities for installation.
+- Linux with hardware temperature sensors exposed through `/sys/class/hwmon`
+- Bash and standard system utilities for installation
 
 ### Standalone mode
 
@@ -101,7 +102,7 @@ AMD CPU support is implemented but has not yet been tested on physical AMD hardw
 
 - GNOME Shell
 - Dash to Panel
-- A vertical panel positioned on the left or right side of the screen.
+- A vertical panel positioned on the left or right side of the screen
 
 ## Installation
 
@@ -113,9 +114,9 @@ Run the installation script from the project directory:
 
 The interactive installer allows you to select:
 
-- Standalone GTK application (default).
-- GNOME panel extension.
-- All components.
+- Standalone GTK application (default)
+- GNOME panel extension
+- All components
 
 For non-interactive installation, specify the desired component explicitly:
 
@@ -207,8 +208,8 @@ To move the widget, adjust the position of **Center Box** in Dash to Panel setti
 
 Right-click the widget to open its context menu:
 
-- **Open PigeMon window** — available when the standalone application is installed.
-- **Disable PigeMon** — disables the panel extension.
+- **Open PigeMon window** — available when the standalone application is installed
+- **Disable PigeMon** — disables the panel extension
 
 The widget automatically reattaches to a supported panel after Dash to Panel restarts or panel configuration changes.
 
@@ -234,28 +235,22 @@ The application uses size-optimized icons to improve visibility and recognition 
 
 Both interfaces read `~/.config/pigemon/config.json` by default. If you set `XDG_CONFIG_HOME`, use `$XDG_CONFIG_HOME/pigemon/config.json` instead.
 
-You only need to specify the settings you want to change. See [defaults.json](defaults.json) for all available settings and their default values.
+**You don't need to include all settings in `config.json`.** You can specify only the settings you want to change. All omitted settings automatically use their default values.
 
-- `update_interval` sets the time between readings in seconds (default 5).
-- `temperature_limits` sets the warning, high and critical thresholds for each sensor category.
-- `state_colors` sets the colors for normal, warning, high, critical and unavailable readings.
-- `appearance.standalone` and `appearance.panel` control fonts, label colors, padding and spacing independently.
+- `update_interval` sets the time between readings in seconds (default 5)
+- `temperature_limits` sets the warning, high and critical thresholds for each sensor category
+- `state_colors` sets the colors for normal, warning, high, critical and unavailable readings
+- `appearance.standalone` and `appearance.panel` control fonts, label colors, padding and spacing independently
 
-For example, this configuration changes only the panel layout and keeps the standalone window at its defaults.
+For example, the following is a complete, valid `config.json` that changes only the update interval to 10 seconds:
 
 ```json
 {
-    "appearance": {
-        "panel": {
-            "sensor_value_font_size": 16,
-            "column_spacing": 24,
-            "right_column_expansion_percent": 0
-        }
-    }
+    "update_interval": 10
 }
 ```
 
-The panel setting `right_column_expansion_percent` adds space before the readings based on the column width. It accepts values from 0 to 100 and defaults to 25. Set it to 0 to use only `column_spacing`.
+See [defaults.json](defaults.json) for the full list of available settings and their default values.
 
 To apply changes, restart the standalone application or disable and re-enable the extension. If you use both, restart both.
 
