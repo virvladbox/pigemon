@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copyright (C) 2026 virvlad <virvladbox@gmail.com>
+# Copyright (C) 2026 Vladimir Gusev <virvladbox@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 set -euo pipefail

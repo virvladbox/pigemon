@@ -323,6 +323,13 @@ The primary design goals are simplicity, reliability and minimal resource consum
 
 **A system monitor should never become the reason you need a system monitor.**
 
+## Author
+
+**Vladimir Gusev (virvlad)**
+
+- GitHub: [virvladbox](https://github.com/virvladbox)
+- Email: virvladbox@gmail.com
+
 ## License
 
 PigeMon is licensed under the GNU General Public License v3.0
