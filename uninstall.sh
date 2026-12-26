@@ -5,6 +5,9 @@
 set -euo pipefail
 
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/pigemon"
+STATE_ROOT="${XDG_STATE_HOME:-}"
+[[ "$STATE_ROOT" == /* ]] || STATE_ROOT="$HOME/.local/state"
+STATE_DIR="$STATE_ROOT/pigemon"
 DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}"
 APP_DIR="$DATA_DIR/pigemon"
 EXTENSION_DIR="$DATA_DIR/gnome-shell/extensions/pigemon@local"
@@ -113,13 +116,14 @@ esac
 if "$interactive"; then
     if { "$remove_standalone" || [[ ! -e "$APP_DIR" && ! -L "$APP_DIR" ]]; } &&
        { "$remove_panel" || [[ ! -e "$EXTENSION_DIR" && ! -L "$EXTENSION_DIR" ]]; } &&
-       [[ -e "$CONFIG_DIR" || -L "$CONFIG_DIR" ]]; then
+       [[ -e "$CONFIG_DIR" || -L "$CONFIG_DIR" || -e "$STATE_DIR/state.json" ]]; then
 
         echo
-        echo "User configuration: $CONFIG_DIR"
+        echo "User configuration: $CONFIG_DIR/config.json"
+        echo "Window state: $STATE_DIR/state.json"
 
         while true; do
-            if ! read -r -p "Remove user configuration as well? [y/N]: " choice; then
+            if ! read -r -p "Remove user configuration and window state as well? [y/N]: " choice; then
                 echo
                 echo "Uninstallation cancelled."
                 exit 0
@@ -177,9 +181,16 @@ fi
 
 # Remove or preserve user configuration
 if "$remove_config"; then
-    rm -rf -- "$CONFIG_DIR"
+    for dir in "$CONFIG_DIR" "$STATE_DIR"; do
+        if [[ -L "$dir" ]]; then
+            echo "Refusing to purge through a symbolic link: $dir" >&2
+            exit 1
+        fi
+    done
+    rm -f -- "$CONFIG_DIR/config.json" "$STATE_DIR/state.json"
+    rmdir -- "$CONFIG_DIR" "$STATE_DIR" 2>/dev/null || true
     echo
-    echo "User configuration removed"
+    echo "User configuration and window state removed"
 elif [[ -e "$CONFIG_DIR" || -L "$CONFIG_DIR" ]]; then
     echo
     echo "User configuration preserved: $CONFIG_DIR"

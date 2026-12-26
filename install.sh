@@ -133,7 +133,7 @@ fi
 if "$install_standalone"; then
     mkdir -p "$APP_DIR" "$APPLICATIONS_DIR"
 
-    cp "$PROJECT_DIR"/{gui.py,sensors.py,health.py,config.py,defaults.json} "$APP_DIR/"
+    cp "$PROJECT_DIR"/{gui.py,sensors.py,health.py,config.py,window_state.py,defaults.json} "$APP_DIR/"
 
     # Install application icons
     for size in 16 24 32 48 64 128 256; do

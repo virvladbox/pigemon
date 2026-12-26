@@ -10,6 +10,7 @@ gi.require_version("Gtk", "3.0")
 
 from gi.repository import Gtk, GLib, Gdk
 
+from window_state import load_mode, save_mode
 from sensors import SENSOR_NAMES, discover_sensors, read_temperatures
 import sys
 
@@ -24,6 +25,7 @@ except RuntimeError as error:
     CONFIG_ERROR = str(error)
     print(f"PigeMon: {error}", file=sys.stderr)
 
+NORMAL_WIDTH = 180
 APP_ID = "org.pigemon.monitor"
 
 APP_DIR = Path(__file__).resolve().parent
@@ -84,7 +86,6 @@ def create_window(app):
     window.set_titlebar(create_header_bar())
     window.set_title("PigeMon")
 
-    window.set_default_size(180, -1)
     window.set_resizable(False)
 
     return window
@@ -112,6 +113,12 @@ def apply_style():
             padding: {appearance["padding_vertical"]}px {appearance["padding_horizontal"]}px;
         }}
 
+        .content-box.compact {{
+            border-radius: {appearance["border_radius"]}px;
+            padding-left: {round(appearance["padding_horizontal"] * 1.5)}px;
+            padding-right: {round(appearance["padding_horizontal"] * 1.5)}px;
+        }}
+
         .sensor-name {{
             color: {appearance["sensor_name_color"]};
             font-size: {appearance["sensor_name_font_size"]}px;
@@ -131,6 +138,64 @@ def apply_style():
         provider,
         Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
     )
+
+
+def add_window_controls(window, content):
+    """Keep the native title bar menu separate from the readings menu."""
+    header = window.get_titlebar()
+    header.show_all()
+    header.set_no_show_all(True)
+    style = content.get_style_context()
+
+    area = Gtk.EventBox()
+    area.set_visible_window(False)
+    area.set_above_child(True)
+    area.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
+    area.add(content)
+    window.add(area)
+
+    menu = Gtk.Menu()
+    normal = Gtk.RadioMenuItem.new_with_label(None, "Normal")
+    compact = Gtk.RadioMenuItem.new_with_label_from_widget(normal, "Compact")
+    normal.set_draw_as_radio(False)
+    compact.set_draw_as_radio(False)
+    quit_item = Gtk.MenuItem(label="Quit")
+    for item in (normal, compact, Gtk.SeparatorMenuItem(), quit_item):
+        menu.append(item)
+    menu.attach_to_widget(window, None)
+    menu.show_all()
+
+    def apply_mode(is_compact):
+        header.set_visible(not is_compact)
+        if is_compact:
+            style.add_class("compact")
+        else:
+            style.remove_class("compact")
+        window.set_default_size(-1 if is_compact else NORMAL_WIDTH, -1)
+        if window.get_mapped():
+            window.resize(1 if is_compact else NORMAL_WIDTH, 1)
+
+    def mode_changed(item):
+        enabled = item.get_active()
+        apply_mode(enabled)
+        save_mode("compact" if enabled else "normal")
+
+    def button_press(widget, event):
+        if event.button == 3:
+            menu.popup_at_pointer(event)
+            return True
+        if event.button == 1 and compact.get_active():
+            window.begin_move_drag(
+                event.button, int(event.x_root), int(event.y_root), event.time
+            )
+            return True
+        return False
+
+    compact.set_active(load_mode() == "compact")
+    apply_mode(compact.get_active())
+    compact.connect("toggled", mode_changed)
+    quit_item.connect("activate", lambda *_: window.destroy())
+    area.connect("button-press-event", button_press)
 
 
 def create_sensor_grid():
@@ -156,7 +221,19 @@ def create_sensor_grid():
         value_label.get_style_context().add_class("sensor-value")
 
         grid.attach(name_label, 0, row, 1, 1)
-        grid.attach(value_label, 1, row, 1, 1)
+        if row == 0:
+            # A homogeneous stack keeps the column wide enough for 100°C.
+            reserve = Gtk.Label(label="100°C")
+            reserve.get_style_context().add_class("sensor-value")
+            stack = Gtk.Stack()
+            stack.set_homogeneous(True)
+            stack.add_named(value_label, "reading")
+            stack.add_named(reserve, "reserve")
+            value_label.show()
+            stack.set_visible_child(value_label)
+            grid.attach(stack, 1, row, 1, 1)
+        else:
+            grid.attach(value_label, 1, row, 1, 1)
 
         value_labels[name] = value_label
 
@@ -253,7 +330,7 @@ def activate(app):
     content_box.get_style_context().add_class("content-box")
     content_box.pack_start(grid, True, True, 0)
 
-    window.add(content_box)
+    add_window_controls(window, content_box)
 
     update_temperatures(sensors, value_labels)
 
